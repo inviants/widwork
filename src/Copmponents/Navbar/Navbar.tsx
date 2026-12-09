@@ -237,11 +237,11 @@ const Navbar: React.FC = () => {
 
           {/* Mobile CTA */}
           <Link
-            to="/#contact"
+            to="/register"
             onClick={closeMobileMenu}
             className="mt-6 flex items-center justify-center gap-3 bg-[#111111] text-white rounded-full py-3.5 text-sm font-medium hover:bg-[#333333] transition-colors"
           >
-            Let's Talk
+            Login/Signup
             <ArrowUpRight size={16} />
           </Link>
 
