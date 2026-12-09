@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+.auth-input {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid #e5e7eb;
+  border-radius: 9px;
+  outline: none;
+  font-size: 14px;
+  background: #ffffff;
+  transition: border-color 0.2s ease;
+}
+
+.auth-input:focus {
+  border-color: #111827;
+}
+
+.auth-button {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 9px;
+  background: #111827;
+  color: #ffffff;
+  font-weight: 600;
+  transition: opacity 0.2s ease;
+}
+
+.auth-button:hover {
+  opacity: 0.9;
+}
+
+.auth-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
