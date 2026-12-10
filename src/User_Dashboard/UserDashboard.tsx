@@ -13,6 +13,7 @@ import Settings from "./pages/Settings";
 
 import "./dashboard.css";
 import MyTasks from "./pages/MyTasks";
+import Notifications from "./pages/Notifications";
 
 const UserDashboard = () => {
   return (
@@ -35,6 +36,7 @@ const UserDashboard = () => {
         <Route path="profile" element={<Profile />} />
         <Route path="settings" element={<Settings />} />
         <Route path="tasks" element={<MyTasks />} />
+        <Route path="notifications" element={<Notifications />} />
        
 
         {/* Unknown Routes */}

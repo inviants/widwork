@@ -8,21 +8,65 @@ import {
   Save,
   User,
   CheckCircle2,
+  Building2,
+  CreditCard,
+  Landmark,
+  IndianRupee,
+  Smartphone,
+  ShieldCheck,
 } from "lucide-react";
+
+// Profile Form Type
+type ProfileFormData = {
+  fullName: string;
+  email: string;
+  phone: string;
+  city: string;
+  category: string;
+  experience: string;
+
+  // Bank Details
+  accountHolder: string;
+  bankName: string;
+  accountNumber: string;
+  ifscCode: string;
+  branchName: string;
+  accountType: string;
+
+  // UPI Details
+  upiId: string;
+  preferredPayment: string;
+};
 
 const Profile = () => {
   const [saved, setSaved] = useState(false);
 
-  const [formData, setFormData] = useState({
-    fullName: "Dipendra Kumar",
-    email: "dipendra@example.com",
-    phone: "+91 9876543210",
-    city: "Kanpur, Uttar Pradesh",
-    category: "IT Infrastructure",
+  const [formData, setFormData] = useState<ProfileFormData>({
+    fullName: "",
+    email: "",
+    phone: "",
+    city: "",
+    category: "",
     experience: "",
+
+    // Bank Details
+    accountHolder: "",
+    bankName: "",
+    accountNumber: "",
+    ifscCode: "",
+    branchName: "",
+    accountType: "",
+
+    // UPI Details
+    upiId: "",
+    preferredPayment: "",
   });
 
-  const handleChange = (field: string, value: string) => {
+  // Handle Input Changes
+  const handleChange = (
+    field: keyof ProfileFormData,
+    value: string
+  ) => {
     setFormData((prev) => ({
       ...prev,
       [field]: value,
@@ -31,6 +75,7 @@ const Profile = () => {
     setSaved(false);
   };
 
+  // Save Profile
   const handleSave = () => {
     // Backend integration will be added later.
     setSaved(true);
@@ -42,7 +87,13 @@ const Profile = () => {
   const iconInputClass =
     "w-full rounded-lg border border-slate-200 bg-white py-3 pl-10 pr-3.5 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-50";
 
-  const fields = [
+  // Personal Information Fields
+  const fields: {
+    label: string;
+    field: keyof ProfileFormData;
+    icon: typeof User;
+    placeholder: string;
+  }[] = [
     {
       label: "Full Name",
       field: "fullName",
@@ -75,6 +126,56 @@ const Profile = () => {
     },
   ];
 
+  // Bank Information Fields
+  const bankFields: {
+    label: string;
+    field: keyof ProfileFormData;
+    icon: typeof User;
+    placeholder: string;
+    type?: string;
+  }[] = [
+    {
+      label: "Account Holder Name",
+      field: "accountHolder",
+      icon: User,
+      placeholder: "Name as per bank account",
+    },
+    {
+      label: "Bank Name",
+      field: "bankName",
+      icon: Landmark,
+      placeholder: "Enter bank name",
+    },
+    {
+      label: "Account Number",
+      field: "accountNumber",
+      icon: CreditCard,
+      placeholder: "Enter bank account number",
+    },
+    {
+      label: "IFSC Code",
+      field: "ifscCode",
+      icon: Building2,
+      placeholder: "e.g. SBIN0001234",
+    },
+    {
+      label: "Branch Name",
+      field: "branchName",
+      icon: MapPin,
+      placeholder: "Enter branch name",
+    },
+  ];
+
+  // Profile Initials
+  const initials = formData.fullName
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((name) => name[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
     <div className="w-full min-w-0 space-y-6 pb-8 font-sans text-slate-800">
 
@@ -87,11 +188,12 @@ const Profile = () => {
           </h1>
 
           <p className="mt-1 text-[13px] text-slate-400">
-            Manage your personal and professional information.
+            Manage your personal, professional and payment information.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={handleSave}
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-[13px] font-medium text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98]"
         >
@@ -115,9 +217,7 @@ const Profile = () => {
 
         {/* Cover */}
         <div className="relative h-32 bg-gradient-to-r from-[#19335f] via-[#2050a0] to-[#2863e8] sm:h-36">
-
           <div className="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent" />
-
         </div>
 
         {/* Profile Identity */}
@@ -125,13 +225,7 @@ const Profile = () => {
 
           {/* Avatar */}
           <div className="-mt-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-white bg-blue-50 text-[23px] font-semibold text-blue-600 shadow-sm sm:-mt-11 sm:h-24 sm:w-24">
-
-            {formData.fullName
-              .split(" ")
-              .map((name) => name[0])
-              .join("")
-              .slice(0, 2)
-              .toUpperCase()}
+            {initials || <User size={30} />}
 
             <button
               type="button"
@@ -140,7 +234,6 @@ const Profile = () => {
             >
               <Camera size={13} />
             </button>
-
           </div>
 
           {/* User Info */}
@@ -150,96 +243,294 @@ const Profile = () => {
             </h2>
 
             <p className="mt-1 text-[12px] text-slate-400">
-              Widwork Partner
+              Widwork User
             </p>
           </div>
 
         </div>
 
         {/* Personal Information */}
-        <div className="p-5 sm:p-7">
+        <div className="space-y-8 p-5 sm:p-7">
 
-          <div className="mb-6">
-            <h3 className="text-[15px] font-medium text-slate-800">
-              Personal Information
-            </h3>
+          <section>
 
-            <p className="mt-1 text-[12px] text-slate-400">
-              Update your personal and professional details.
-            </p>
-          </div>
+            <div className="mb-6">
+              <h3 className="text-[15px] font-medium text-slate-800">
+                Personal Information
+              </h3>
 
-          {/* Form */}
-          <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+              <p className="mt-1 text-[12px] text-slate-400">
+                Update your personal and professional details.
+              </p>
+            </div>
 
-            {fields.map((item) => {
-              const Icon = item.icon;
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
 
-              return (
-                <div key={item.field} className="min-w-0">
+              {fields.map((item) => {
+                const Icon = item.icon;
 
-                  <label
-                    htmlFor={item.field}
-                    className="mb-2 block text-[11px] font-medium text-slate-600"
-                  >
-                    {item.label}
-                  </label>
+                return (
+                  <div key={item.field} className="min-w-0">
 
-                  <div className="relative">
+                    <label
+                      htmlFor={item.field}
+                      className="mb-2 block text-[11px] font-medium text-slate-600"
+                    >
+                      {item.label}
+                    </label>
 
-                    <Icon
-                      size={16}
-                      strokeWidth={1.8}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-                    />
+                    <div className="relative">
 
-                    <input
-                      id={item.field}
-                      type="text"
-                      value={formData[item.field as keyof typeof formData]}
-                      placeholder={item.placeholder}
-                      onChange={(e) =>
-                        handleChange(item.field, e.target.value)
-                      }
-                      className={iconInputClass}
-                    />
+                      <Icon
+                        size={16}
+                        strokeWidth={1.8}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                      />
+
+                      <input
+                        id={item.field}
+                        type="text"
+                        value={formData[item.field]}
+                        placeholder={item.placeholder}
+                        onChange={(e) =>
+                          handleChange(item.field, e.target.value)
+                        }
+                        className={iconInputClass}
+                      />
+
+                    </div>
 
                   </div>
+                );
+              })}
+
+              {/* Experience */}
+              <div className="min-w-0">
+
+                <label
+                  htmlFor="experience"
+                  className="mb-2 block text-[11px] font-medium text-slate-600"
+                >
+                  Experience
+                </label>
+
+                <input
+                  id="experience"
+                  type="text"
+                  value={formData.experience}
+                  placeholder="e.g. 2 years"
+                  onChange={(e) =>
+                    handleChange("experience", e.target.value)
+                  }
+                  className={inputClass}
+                />
+
+              </div>
+
+            </div>
+
+          </section>
+
+          {/* Bank Details */}
+          <section className="border-t border-slate-100 pt-7">
+
+            <div className="mb-6 flex items-start gap-3">
+
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                <Landmark size={20} />
+              </div>
+
+              <div>
+                <h3 className="text-[15px] font-medium text-slate-800">
+                  Bank Account Details
+                </h3>
+
+                <p className="mt-1 text-[12px] text-slate-400">
+                  Add your bank details to receive commission payments.
+                </p>
+              </div>
+
+            </div>
+
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+
+              {bankFields.map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <div key={item.field} className="min-w-0">
+
+                    <label
+                      htmlFor={item.field}
+                      className="mb-2 block text-[11px] font-medium text-slate-600"
+                    >
+                      {item.label}
+                    </label>
+
+                    <div className="relative">
+
+                      <Icon
+                        size={16}
+                        strokeWidth={1.8}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                      />
+
+                      <input
+                        id={item.field}
+                        type="text"
+                        value={formData[item.field]}
+                        placeholder={item.placeholder}
+                        onChange={(e) =>
+                          handleChange(item.field, e.target.value)
+                        }
+                        className={iconInputClass}
+                      />
+
+                    </div>
+
+                  </div>
+                );
+              })}
+
+              {/* Account Type */}
+              <div>
+
+                <label
+                  htmlFor="accountType"
+                  className="mb-2 block text-[11px] font-medium text-slate-600"
+                >
+                  Account Type
+                </label>
+
+                <select
+                  id="accountType"
+                  value={formData.accountType}
+                  onChange={(e) =>
+                    handleChange("accountType", e.target.value)
+                  }
+                  className={inputClass}
+                >
+                  <option value="">Select account type</option>
+                  <option value="Savings">Savings Account</option>
+                  <option value="Current">Current Account</option>
+                </select>
+
+              </div>
+
+            </div>
+
+          </section>
+
+          {/* UPI Details */}
+          <section className="border-t border-slate-100 pt-7">
+
+            <div className="mb-6 flex items-start gap-3">
+
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                <Smartphone size={20} />
+              </div>
+
+              <div>
+                <h3 className="text-[15px] font-medium text-slate-800">
+                  UPI & Payment Preferences
+                </h3>
+
+                <p className="mt-1 text-[12px] text-slate-400">
+                  Add your UPI ID and choose your preferred payment method.
+                </p>
+              </div>
+
+            </div>
+
+            <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
+
+              {/* UPI ID */}
+              <div>
+
+                <label
+                  htmlFor="upiId"
+                  className="mb-2 block text-[11px] font-medium text-slate-600"
+                >
+                  UPI ID
+                </label>
+
+                <div className="relative">
+
+                  <IndianRupee
+                    size={16}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
+
+                  <input
+                    id="upiId"
+                    type="text"
+                    value={formData.upiId}
+                    placeholder="yourname@upi"
+                    onChange={(e) =>
+                      handleChange("upiId", e.target.value)
+                    }
+                    className={iconInputClass}
+                  />
 
                 </div>
-              );
-            })}
 
-            {/* Experience */}
-            <div className="min-w-0">
+              </div>
 
-              <label
-                htmlFor="experience"
-                className="mb-2 block text-[11px] font-medium text-slate-600"
-              >
-                Experience
-              </label>
+              {/* Preferred Payment */}
+              <div>
 
-              <input
-                id="experience"
-                type="text"
-                value={formData.experience}
-                placeholder="e.g. 2 years"
-                onChange={(e) =>
-                  handleChange("experience", e.target.value)
-                }
-                className={inputClass}
-              />
+                <label
+                  htmlFor="preferredPayment"
+                  className="mb-2 block text-[11px] font-medium text-slate-600"
+                >
+                  Preferred Payment Method
+                </label>
 
+                <select
+                  id="preferredPayment"
+                  value={formData.preferredPayment}
+                  onChange={(e) =>
+                    handleChange("preferredPayment", e.target.value)
+                  }
+                  className={inputClass}
+                >
+                  <option value="">Select payment method</option>
+                  <option value="Bank Transfer">Bank Transfer (NEFT/IMPS)</option>
+                  <option value="UPI">UPI</option>
+                </select>
+
+              </div>
+
+            </div>
+
+          </section>
+
+          {/* Security Note */}
+          <div className="flex items-start gap-3 rounded-lg border border-emerald-100 bg-emerald-50/50 p-4">
+
+            <ShieldCheck
+              size={19}
+              className="mt-0.5 shrink-0 text-emerald-600"
+            />
+
+            <div>
+              <h4 className="text-[12px] font-medium text-emerald-800">
+                Payment Information Security
+              </h4>
+
+              <p className="mt-1 text-[11px] leading-relaxed text-emerald-700/80">
+                Your bank and UPI details should be stored securely.
+                Never share your UPI PIN, ATM PIN, CVV, OTP or banking password.
+              </p>
             </div>
 
           </div>
 
           {/* Bottom Note */}
-          <div className="mt-7 border-t border-slate-100 pt-5">
+          <div className="border-t border-slate-100 pt-5">
             <p className="text-[11px] leading-relaxed text-slate-400">
-              Your profile information helps us maintain accurate partner
-              records and communicate important updates.
+              Your profile and payment information help Widwork maintain
+              accurate partner records and process commission payments.
             </p>
           </div>
 

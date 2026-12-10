@@ -10,63 +10,26 @@ import {
   Circle,
 } from "lucide-react";
 
-const tasks = [
-  {
-    id: "TSK-1001",
-    title: "Contact potential client",
-    description: "Discuss project requirements with the client.",
-    project: "Website Development",
-    dueDate: "08 Dec 2026",
-    priority: "High",
-    status: "In Progress",
-    progress: 65,
-  },
-  {
-    id: "TSK-1002",
-    title: "Submit project proposal",
-    description: "Prepare and share the final project proposal.",
-    project: "E-commerce Platform",
-    dueDate: "09 Dec 2026",
-    priority: "High",
-    status: "Pending",
-    progress: 0,
-  },
-  {
-    id: "TSK-1003",
-    title: "Follow up with new lead",
-    description: "Schedule a follow-up call regarding the inquiry.",
-    project: "Lead Generation",
-    dueDate: "10 Dec 2026",
-    priority: "Medium",
-    status: "In Progress",
-    progress: 40,
-  },
-  {
-    id: "TSK-1004",
-    title: "Collect client feedback",
-    description: "Get feedback on the recently delivered project.",
-    project: "Brand Identity",
-    dueDate: "06 Dec 2026",
-    priority: "Medium",
-    status: "Completed",
-    progress: 100,
-  },
-  {
-    id: "TSK-1005",
-    title: "Update project documentation",
-    description: "Update project notes and documentation.",
-    project: "Mobile Application",
-    dueDate: "12 Dec 2026",
-    priority: "Low",
-    status: "Pending",
-    progress: 0,
-  },
-];
+// Task Type
+type Task = {
+  id: string;
+  title: string;
+  description: string;
+  project: string;
+  dueDate: string;
+  priority: "High" | "Medium" | "Low";
+  status: "Pending" | "In Progress" | "Completed";
+  progress: number;
+};
 
 const MyTasks = () => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
 
+  // No dummy data - actual tasks will come from backend
+  const tasks: Task[] = [];
+
+  // Task Statistics
   const totalTasks = tasks.length;
 
   const completed = tasks.filter(
@@ -77,14 +40,12 @@ const MyTasks = () => {
     (task) => task.status === "In Progress"
   ).length;
 
-//   const pending = tasks.filter(
-//     (task) => task.status === "Pending"
-//   ).length;
+  const completionRate =
+    totalTasks > 0
+      ? Math.round((completed / totalTasks) * 100)
+      : 0;
 
-  const completionRate = Math.round(
-    (completed / totalTasks) * 100
-  );
-
+  // Search and Filter
   const filteredTasks = tasks.filter((task) => {
     const matchesSearch =
       task.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -97,6 +58,7 @@ const MyTasks = () => {
     return matchesSearch && matchesFilter;
   });
 
+  // Summary Cards
   const summaryCards = [
     {
       title: "Total Tasks",
@@ -118,23 +80,29 @@ const MyTasks = () => {
     },
   ];
 
-  const statusStyle = (status: string) => {
+  // Status Styling
+  const statusStyle = (status: Task["status"]) => {
     switch (status) {
       case "Completed":
         return "bg-emerald-50 text-emerald-700";
+
       case "In Progress":
         return "bg-blue-50 text-blue-700";
+
       default:
         return "bg-amber-50 text-amber-700";
     }
   };
 
-  const priorityStyle = (priority: string) => {
+  // Priority Styling
+  const priorityStyle = (priority: Task["priority"]) => {
     switch (priority) {
       case "High":
         return "text-red-600";
+
       case "Medium":
         return "text-amber-600";
+
       default:
         return "text-slate-500";
     }
@@ -157,6 +125,7 @@ const MyTasks = () => {
         </div>
 
         <button
+          type="button"
           className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-medium text-slate-600 transition hover:bg-slate-50"
         >
           <Download size={16} />
@@ -226,8 +195,13 @@ const MyTasks = () => {
         </div>
 
         <div className="mt-3 flex justify-between text-[11px] text-slate-400">
-          <span>{completed} of {totalTasks} tasks completed</span>
-          <span>{totalTasks - completed} remaining</span>
+          <span>
+            {completed} of {totalTasks} tasks completed
+          </span>
+
+          <span>
+            {totalTasks - completed} remaining
+          </span>
         </div>
 
       </div>
@@ -271,6 +245,7 @@ const MyTasks = () => {
           {["All", "Pending", "In Progress", "Completed"].map((item) => (
             <button
               key={item}
+              type="button"
               onClick={() => setFilter(item)}
               className={`whitespace-nowrap border-b-2 py-3 text-[12px] transition ${
                 filter === item
@@ -279,6 +254,7 @@ const MyTasks = () => {
               }`}
             >
               {item}
+
               {item === "All" && (
                 <span className="ml-1.5 text-[10px]">
                   ({totalTasks})
@@ -296,7 +272,6 @@ const MyTasks = () => {
 
             <thead>
               <tr className="bg-slate-50/70">
-
                 {[
                   "TASK",
                   "PROJECT",
@@ -313,14 +288,12 @@ const MyTasks = () => {
                     {heading}
                   </th>
                 ))}
-
               </tr>
             </thead>
 
             <tbody className="divide-y divide-slate-100">
 
               {filteredTasks.map((task) => (
-
                 <tr
                   key={task.id}
                   className="transition hover:bg-slate-50/60"
@@ -370,7 +343,9 @@ const MyTasks = () => {
 
                   {/* Priority */}
                   <td className="px-5 py-4 sm:px-6">
-                    <span className={`text-[11px] font-medium ${priorityStyle(task.priority)}`}>
+                    <span
+                      className={`text-[11px] font-medium ${priorityStyle(task.priority)}`}
+                    >
                       {task.priority}
                     </span>
                   </td>
@@ -393,7 +368,9 @@ const MyTasks = () => {
 
                   {/* Status */}
                   <td className="px-5 py-4 sm:px-6">
-                    <span className={`inline-flex rounded-md px-2.5 py-1 text-[10px] font-medium ${statusStyle(task.status)}`}>
+                    <span
+                      className={`inline-flex rounded-md px-2.5 py-1 text-[10px] font-medium ${statusStyle(task.status)}`}
+                    >
                       {task.status}
                     </span>
                   </td>
@@ -401,6 +378,7 @@ const MyTasks = () => {
                   {/* Action */}
                   <td className="px-5 py-4 sm:px-6">
                     <button
+                      type="button"
                       title="View task"
                       className="rounded-md p-1.5 text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"
                     >
@@ -409,12 +387,13 @@ const MyTasks = () => {
                   </td>
 
                 </tr>
-
               ))}
 
+              {/* Empty State */}
               {filteredTasks.length === 0 && (
                 <tr>
                   <td colSpan={7} className="px-6 py-16 text-center">
+
                     <ListTodo
                       size={25}
                       className="mx-auto mb-3 text-slate-300"
@@ -425,8 +404,9 @@ const MyTasks = () => {
                     </p>
 
                     <p className="mt-1 text-[11px] text-slate-400">
-                      Try another search or filter.
+                      Your assigned tasks will appear here.
                     </p>
+
                   </td>
                 </tr>
               )}

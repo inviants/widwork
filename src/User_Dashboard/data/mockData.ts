@@ -144,10 +144,10 @@ export const earningsData = [
 ];
 
 export const leadsChartData = [
-  { month: "Jan", leads: 12 },
-  { month: "Feb", leads: 18 },
-  { month: "Mar", leads: 15 },
-  { month: "Apr", leads: 25 },
-  { month: "May", leads: 20 },
-  { month: "Jun", leads: 32 },
+  { month: "Jan", leads: 0 },
+  { month: "Feb", leads: 0 },
+  { month: "Mar", leads: 0 },
+  { month: "Apr", leads: 0 },
+  { month: "May", leads: 0 },
+  { month: "Jun", leads: 0 },
 ];

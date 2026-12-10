@@ -1,15 +1,3 @@
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-} from "recharts";
-
-import { earningsData } from "../data/mockData";
-
 const EarningsChart = () => {
   return (
     <div className="wd-chart-card">
@@ -17,46 +5,44 @@ const EarningsChart = () => {
       <div className="wd-card-heading">
         <div>
           <h3>Earnings Overview</h3>
-          <p>Your monthly earning performance</p>
+          <p>Stay updated on your earnings</p>
+        </div>
+      </div>
+
+      <div className="flex flex-col items-center justify-center text-center py-12 px-6">
+
+        <div className="w-16 h-16 rounded-full bg-blue-50 flex items-center justify-center mb-5">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="30"
+            height="30"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#2563EB"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="M3 10h18" />
+            <path d="M7 15h3" />
+          </svg>
         </div>
 
-        <select defaultValue="2026">
-          <option value="2026">2026</option>
-          <option value="2025">2025</option>
-        </select>
-      </div>
+        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+          Earnings Updates
+        </h3>
 
-      <div className="wd-chart-value">
-        <h2>₹45,000</h2>
-        <span>+18.4% this year</span>
-      </div>
+        <p className="text-sm text-gray-500 leading-6 max-w-sm">
+          You'll receive an update whenever a transaction is initiated.
+          Stay tuned to track your earnings and payment progress.
+        </p>
 
-      <div className="wd-chart">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={earningsData}>
-            <defs>
-              <linearGradient id="earningsGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#2563EB" stopOpacity={0.2} />
-                <stop offset="100%" stopColor="#2563EB" stopOpacity={0} />
-              </linearGradient>
-            </defs>
+        <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 text-blue-600 text-xs font-medium">
+          <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+          Transaction notifications enabled
+        </div>
 
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#EDF0F5" />
-
-            <XAxis dataKey="month" axisLine={false} tickLine={false} />
-            <YAxis axisLine={false} tickLine={false} />
-
-            <Tooltip formatter={(value) => [`₹${value}`, "Earnings"]} />
-
-            <Area
-              type="monotone"
-              dataKey="earnings"
-              stroke="#2563EB"
-              strokeWidth={2.5}
-              fill="url(#earningsGradient)"
-            />
-          </AreaChart>
-        </ResponsiveContainer>
       </div>
 
     </div>

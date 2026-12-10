@@ -1,53 +1,25 @@
 import { useState } from "react";
 import { Search, Download } from "lucide-react";
 
-const transactions = [
-  {
-    id: "TXN-1001",
-    description: "CCTV Installation Commission",
-    reference: "CCTV Installation",
-    date: "06 Dec 2026",
-    amount: 5000,
-    status: "Paid",
-  },
-  {
-    id: "TXN-1002",
-    description: "Website Development Commission",
-    reference: "Website Development",
-    date: "05 Dec 2026",
-    amount: 3000,
-    status: "Pending",
-  },
-  {
-    id: "TXN-1003",
-    description: "Networking Commission",
-    reference: "Networking Project",
-    date: "02 Dec 2026",
-    amount: 4000,
-    status: "Paid",
-  },
-  {
-    id: "TXN-1004",
-    description: "IT Infrastructure Commission",
-    reference: "Infrastructure Project",
-    date: "28 Nov 2026",
-    amount: 8500,
-    status: "Paid",
-  },
-  {
-    id: "TXN-1005",
-    description: "E-commerce Project Commission",
-    reference: "E-commerce Platform",
-    date: "25 Nov 2026",
-    amount: 6500,
-    status: "Pending",
-  },
-];
+// Transaction Type
+type Transaction = {
+  id: string;
+  description: string;
+  reference: string;
+  date: string;
+  amount: number;
+  status: "Paid" | "Pending" | "Failed";
+};
 
 const Transactions = () => {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
 
+  // No fake transactions
+  // Actual transactions will come from backend
+  const transactions: Transaction[] = [];
+
+  // Search and Filter
   const filteredTransactions = transactions.filter((transaction) => {
     const matchesSearch =
       transaction.description.toLowerCase().includes(search.toLowerCase()) ||
@@ -59,19 +31,28 @@ const Transactions = () => {
     return matchesSearch && matchesFilter;
   });
 
+  // Transaction Statistics
   const totalAmount = transactions
     .filter((item) => item.status === "Paid")
     .reduce((sum, item) => sum + item.amount, 0);
 
+  const pendingCount = transactions.filter(
+    (item) => item.status === "Pending"
+  ).length;
+
+  // Format Amount
   const formatAmount = (amount: number) =>
     `₹${amount.toLocaleString("en-IN")}`;
 
-  const statusStyle = (status: string) => {
+  // Status Styling
+  const statusStyle = (status: Transaction["status"]) => {
     switch (status) {
       case "Paid":
         return "bg-[#e8f7ef] text-[#279764]";
+
       case "Pending":
         return "bg-[#fff5e6] text-[#d99532]";
+
       default:
         return "bg-[#fdecec] text-[#dc5555]";
     }
@@ -94,6 +75,7 @@ const Transactions = () => {
         </div>
 
         <button
+          type="button"
           className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#e8ebef] bg-white px-4 py-2.5 text-[12px] font-medium text-[#536174] transition hover:bg-slate-50"
         >
           <Download size={15} />
@@ -131,7 +113,7 @@ const Transactions = () => {
           </p>
 
           <h2 className="mt-2 text-[23px] font-medium text-[#263449]">
-            {transactions.filter((t) => t.status === "Pending").length}
+            {pendingCount}
           </h2>
         </div>
 
@@ -171,13 +153,14 @@ const Transactions = () => {
         </div>
 
         {/* Filters */}
-        <div className="flex gap-5 border-t border-[#f0f2f5] px-5 sm:px-6">
+        <div className="flex gap-5 overflow-x-auto border-t border-[#f0f2f5] px-5 sm:px-6">
 
           {["All", "Paid", "Pending", "Failed"].map((item) => (
             <button
               key={item}
+              type="button"
               onClick={() => setFilter(item)}
-              className={`border-b-2 py-3 text-[11px] transition ${
+              className={`whitespace-nowrap border-b-2 py-3 text-[11px] transition ${
                 filter === item
                   ? "border-blue-600 font-medium text-blue-600"
                   : "border-transparent text-[#929baa] hover:text-slate-700"
@@ -225,6 +208,7 @@ const Transactions = () => {
                   className="transition hover:bg-[#fafbfd]"
                 >
 
+                  {/* Transaction */}
                   <td className="px-5 py-[17px] sm:px-6">
                     <p className="text-[11px] font-semibold text-[#475467]">
                       {transaction.description}
@@ -235,14 +219,17 @@ const Transactions = () => {
                     </p>
                   </td>
 
+                  {/* Date */}
                   <td className="px-5 py-[17px] text-[10px] text-[#7f8998]">
                     {transaction.date}
                   </td>
 
+                  {/* Amount */}
                   <td className="px-5 py-[17px] text-[10px] font-medium text-[#667085]">
                     {formatAmount(transaction.amount)}
                   </td>
 
+                  {/* Status */}
                   <td className="px-5 py-[17px]">
                     <span
                       className={`inline-flex rounded-full px-2.5 py-1 text-[9px] font-medium ${statusStyle(transaction.status)}`}
@@ -255,13 +242,28 @@ const Transactions = () => {
 
               ))}
 
+              {/* Empty State */}
               {filteredTransactions.length === 0 && (
                 <tr>
                   <td
                     colSpan={4}
-                    className="px-5 py-14 text-center text-[12px] text-[#9aa3b2]"
+                    className="px-5 py-14 text-center"
                   >
-                    No transactions found.
+                    <div className="flex flex-col items-center">
+
+                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-50 text-slate-400">
+                        <Search size={21} />
+                      </div>
+
+                      <p className="text-[12px] font-medium text-[#536174]">
+                        No Transactions Yet
+                      </p>
+
+                      <p className="mt-1 text-[11px] text-[#9aa3b2]">
+                        Your commission payment history will appear here.
+                      </p>
+
+                    </div>
                   </td>
                 </tr>
               )}

@@ -2,10 +2,30 @@ import EarningsChart from "../components/EarningsChart";
 import LeadsChart from "../components/LeadsChart";
 
 const Analytics = () => {
+  // Actual analytics data will come from backend
+  const analytics = [
+    {
+      title: "Lead Conversion Rate",
+      value: "0%",
+    },
+    {
+      title: "Total Leads",
+      value: "0",
+    },
+    {
+      title: "Completed Projects",
+      value: "0",
+    },
+    {
+      title: "Average Earnings",
+      value: "₹0",
+    },
+  ];
 
   return (
     <div className="wd-page">
 
+      {/* Page Header */}
       <div className="wd-page-header">
         <div>
           <h1>Performance Analytics</h1>
@@ -19,32 +39,19 @@ const Analytics = () => {
         </select>
       </div>
 
+      {/* Statistics Cards */}
       <div className="wd-stats-grid">
-        <div className="wd-stat-card">
-          <p>Lead Conversion Rate</p>
-          <h2>46.6%</h2>
-          <span className="wd-positive">+8.4%</span>
-        </div>
 
-        <div className="wd-stat-card">
-          <p>Total Leads</p>
-          <h2>124</h2>
-          <span className="wd-positive">+12.5%</span>
-        </div>
+        {analytics.map((item) => (
+          <div className="wd-stat-card" key={item.title}>
+            <p>{item.title}</p>
+            <h2>{item.value}</h2>
+          </div>
+        ))}
 
-        <div className="wd-stat-card">
-          <p>Completed Projects</p>
-          <h2>18</h2>
-          <span className="wd-positive">+6.2%</span>
-        </div>
-
-        <div className="wd-stat-card">
-          <p>Average Earnings</p>
-          <h2>₹7,500</h2>
-          <span className="wd-positive">+10.5%</span>
-        </div>
       </div>
 
+      {/* Analytics Charts */}
       <div className="wd-charts-grid">
         <EarningsChart />
         <LeadsChart />

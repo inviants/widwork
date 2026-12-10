@@ -7,11 +7,11 @@ import {
   Receipt,
   BarChart3,
   UserRound,
-  Settings,
+  // Settings,
   Headphones,
   Bell,
   X,
-  LogOut,
+  // LogOut,
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
@@ -55,8 +55,8 @@ const Sidebar = ({ open, onClose }: SidebarProps) => {
       items: [
         { name: "My Profile", path: "/user-dashboard/profile", icon: UserRound },
         { name: "Notifications", path: "/user-dashboard/notifications", icon: Bell },
-        { name: "Settings", path: "/user-dashboard/settings", icon: Settings },
-        { name: "Support", path: "/user-dashboard/support", icon: Headphones },
+        // { name: "Settings", path: "/user-dashboard/settings", icon: Settings },
+        // { name: "Support", path: "/user-dashboard/support", icon: Headphones },
       ],
     },
   ];
@@ -114,11 +114,6 @@ const Sidebar = ({ open, onClose }: SidebarProps) => {
             <p>Our support team is here to help.</p>
             <button>Contact Support</button>
           </div>
-
-          <button className="wd-logout">
-            <LogOut size={18} />
-            Sign Out
-          </button>
         </div>
 
       </aside>
