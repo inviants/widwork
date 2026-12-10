@@ -1,4 +1,6 @@
-import { useState } from "react";
+
+import { useCallback, useEffect, useState } from "react";
+
 import {
   Camera,
   Mail,
@@ -14,9 +16,22 @@ import {
   IndianRupee,
   Smartphone,
   ShieldCheck,
+  Loader2,
+  AlertCircle,
 } from "lucide-react";
 
-// Profile Form Type
+// ==========================================
+// API CONFIGURATION
+// ==========================================
+
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
+
+// ==========================================
+// TYPES
+// ==========================================
+
 type ProfileFormData = {
   fullName: string;
   email: string;
@@ -25,7 +40,6 @@ type ProfileFormData = {
   category: string;
   experience: string;
 
-  // Bank Details
   accountHolder: string;
   bankName: string;
   accountNumber: string;
@@ -33,36 +47,167 @@ type ProfileFormData = {
   branchName: string;
   accountType: string;
 
-  // UPI Details
   upiId: string;
   preferredPayment: string;
 };
 
+interface ProfileData {
+  id: string;
+  userId: string;
+
+  fullName: string | null;
+  phone: string | null;
+  city: string | null;
+  serviceCategory: string | null;
+  experience: string | null;
+
+  accountHolderName: string | null;
+  bankName: string | null;
+  accountNumber: string | null;
+  ifscCode: string | null;
+  branchName: string | null;
+  accountType: "SAVINGS" | "CURRENT" | null;
+
+  upiId: string | null;
+  preferredPayment: "BANK_TRANSFER" | "UPI" | null;
+
+  verificationStatus: string;
+  isProfileComplete: boolean;
+
+  user?: {
+    email?: string;
+  };
+}
+
+interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+}
+
+// ==========================================
+// INITIAL FORM DATA
+// ==========================================
+
+const initialFormData: ProfileFormData = {
+  fullName: "",
+  email: "",
+  phone: "",
+  city: "",
+  category: "",
+  experience: "",
+
+  accountHolder: "",
+  bankName: "",
+  accountNumber: "",
+  ifscCode: "",
+  branchName: "",
+  accountType: "",
+
+  upiId: "",
+  preferredPayment: "",
+};
+
+// ==========================================
+// API HELPER
+// ==========================================
+
+const apiRequest = async <T,>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<ApiResponse<T>> => {
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    ...options,
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+
+  const result = await response.json().catch(() => ({
+    success: false,
+    message: "Invalid server response",
+  }));
+
+  if (!response.ok) {
+    throw new Error(
+      result.message || `Request failed (${response.status})`
+    );
+  }
+
+  return result as ApiResponse<T>;
+};
+
+// ==========================================
+// COMPONENT
+// ==========================================
+
 const Profile = () => {
   const [saved, setSaved] = useState(false);
 
-  const [formData, setFormData] = useState<ProfileFormData>({
-    fullName: "",
-    email: "",
-    phone: "",
-    city: "",
-    category: "",
-    experience: "",
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
-    // Bank Details
-    accountHolder: "",
-    bankName: "",
-    accountNumber: "",
-    ifscCode: "",
-    branchName: "",
-    accountType: "",
+  const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
-    // UPI Details
-    upiId: "",
-    preferredPayment: "",
-  });
+  const [formData, setFormData] =
+    useState<ProfileFormData>(initialFormData);
 
-  // Handle Input Changes
+  // ========================================
+  // LOAD PROFILE
+  // ========================================
+
+  const loadProfile = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const result = await apiRequest<ProfileData>(
+        "/api/v1/userprofile"
+      );
+
+      const profile = result.data;
+
+      setFormData({
+        fullName: profile.fullName || "",
+        email: profile.user?.email || "",
+
+        phone: profile.phone || "",
+        city: profile.city || "",
+        category: profile.serviceCategory || "",
+        experience: profile.experience || "",
+
+        accountHolder: profile.accountHolderName || "",
+        bankName: profile.bankName || "",
+        accountNumber: profile.accountNumber || "",
+        ifscCode: profile.ifscCode || "",
+        branchName: profile.branchName || "",
+        accountType: profile.accountType || "",
+
+        upiId: profile.upiId || "",
+        preferredPayment: profile.preferredPayment || "",
+      });
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load profile"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadProfile();
+  }, [loadProfile]);
+
+  // ========================================
+  // HANDLE INPUT CHANGES
+  // ========================================
+
   const handleChange = (
     field: keyof ProfileFormData,
     value: string
@@ -73,100 +218,194 @@ const Profile = () => {
     }));
 
     setSaved(false);
+    setSuccessMessage("");
+    setError("");
   };
 
-  // Save Profile
-  const handleSave = () => {
-    // Backend integration will be added later.
-    setSaved(true);
+  // ========================================
+  // REMOVE EMPTY VALUES
+  // ========================================
+
+  const cleanData = (
+    data: Record<string, string>
+  ) => {
+    return Object.fromEntries(
+      Object.entries(data)
+        .filter(([, value]) => value.trim() !== "")
+        .map(([key, value]) => [key, value.trim()])
+    );
   };
+
+  // ========================================
+  // SAVE PROFILE
+  // ========================================
+
+  const handleSave = async () => {
+    try {
+      setSaving(true);
+      setSaved(false);
+
+      setError("");
+      setSuccessMessage("");
+
+      // 1. PERSONAL INFORMATION
+
+      const personalData = cleanData({
+        fullName: formData.fullName,
+        phone: formData.phone,
+        city: formData.city,
+        serviceCategory: formData.category,
+        experience: formData.experience,
+      });
+
+      await apiRequest<ProfileData>(
+  "/api/v1/userprofile/personal",
+  {
+    method: "PUT",
+    body: JSON.stringify(personalData),
+  }
+);
+
+      // 2. BANK DETAILS
+
+      const bankData = cleanData({
+        accountHolderName: formData.accountHolder,
+        bankName: formData.bankName,
+        accountNumber: formData.accountNumber,
+        ifscCode: formData.ifscCode,
+        branchName: formData.branchName,
+        accountType: formData.accountType,
+      });
+
+      await apiRequest<ProfileData>(
+  "/api/v1/userprofile/bank",
+  {
+    method: "PUT",
+    body: JSON.stringify(bankData),
+  }
+);
+      // 3. UPI DETAILS
+
+      const upiData = cleanData({
+        upiId: formData.upiId,
+        preferredPayment: formData.preferredPayment,
+      });
+
+     await apiRequest<ProfileData>(
+  "/api/v1/userprofile/upi",
+  {
+    method: "PUT",
+    body: JSON.stringify(upiData),
+  }
+);
+
+      // ALL REQUESTS SUCCESSFUL
+
+      setSaved(true);
+      setSuccessMessage("Profile updated successfully!");
+
+      await loadProfile();
+
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to save profile"
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // ========================================
+  // INPUT STYLES
+  // ========================================
 
   const inputClass =
-    "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-3 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-50";
+    "w-full rounded-lg border border-slate-200 bg-white px-3.5 py-3 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-50 disabled:cursor-not-allowed disabled:bg-slate-50";
 
   const iconInputClass =
-    "w-full rounded-lg border border-slate-200 bg-white py-3 pl-10 pr-3.5 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-50";
+    "w-full rounded-lg border border-slate-200 bg-white py-3 pl-10 pr-3.5 text-[13px] text-slate-700 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-50 disabled:cursor-not-allowed disabled:bg-slate-50";
 
-  // Personal Information Fields
-  const fields: {
-    label: string;
-    field: keyof ProfileFormData;
-    icon: typeof User;
-    placeholder: string;
-  }[] = [
+  // ========================================
+  // PERSONAL INFORMATION FIELDS
+  // ========================================
+
+  const fields = [
     {
       label: "Full Name",
-      field: "fullName",
+      field: "fullName" as const,
       icon: User,
       placeholder: "Enter your full name",
     },
     {
       label: "Email Address",
-      field: "email",
+      field: "email" as const,
       icon: Mail,
-      placeholder: "Enter your email",
+      placeholder: "Your registered email",
+      disabled: true,
     },
     {
       label: "Mobile Number",
-      field: "phone",
+      field: "phone" as const,
       icon: Phone,
       placeholder: "Enter your mobile number",
     },
     {
       label: "City",
-      field: "city",
+      field: "city" as const,
       icon: MapPin,
       placeholder: "Enter your city",
     },
     {
       label: "Professional Category",
-      field: "category",
+      field: "category" as const,
       icon: Briefcase,
       placeholder: "Enter your professional category",
     },
   ];
 
-  // Bank Information Fields
-  const bankFields: {
-    label: string;
-    field: keyof ProfileFormData;
-    icon: typeof User;
-    placeholder: string;
-    type?: string;
-  }[] = [
+  // ========================================
+  // BANK INFORMATION FIELDS
+  // ========================================
+
+  const bankFields = [
     {
       label: "Account Holder Name",
-      field: "accountHolder",
+      field: "accountHolder" as const,
       icon: User,
       placeholder: "Name as per bank account",
     },
     {
       label: "Bank Name",
-      field: "bankName",
+      field: "bankName" as const,
       icon: Landmark,
       placeholder: "Enter bank name",
     },
     {
       label: "Account Number",
-      field: "accountNumber",
+      field: "accountNumber" as const,
       icon: CreditCard,
       placeholder: "Enter bank account number",
     },
     {
       label: "IFSC Code",
-      field: "ifscCode",
+      field: "ifscCode" as const,
       icon: Building2,
       placeholder: "e.g. SBIN0001234",
     },
     {
       label: "Branch Name",
-      field: "branchName",
+      field: "branchName" as const,
       icon: MapPin,
       placeholder: "Enter branch name",
     },
   ];
 
-  // Profile Initials
+  // ========================================
+  // PROFILE INITIALS
+  // ========================================
+
   const initials = formData.fullName
     .trim()
     .split(/\s+/)
@@ -176,10 +415,30 @@ const Profile = () => {
     .slice(0, 2)
     .toUpperCase();
 
+  // ========================================
+  // LOADING STATE
+  // ========================================
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[350px] items-center justify-center">
+        <div className="flex items-center gap-3 text-sm text-slate-500">
+          <Loader2 className="animate-spin" size={20} />
+          Loading your profile...
+        </div>
+      </div>
+    );
+  }
+
+  // ========================================
+  // MAIN UI
+  // ========================================
+
   return (
     <div className="w-full min-w-0 space-y-6 pb-8 font-sans text-slate-800">
 
-      {/* Page Header */}
+      {/* PAGE HEADER */}
+
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
 
         <div>
@@ -195,9 +454,15 @@ const Profile = () => {
         <button
           type="button"
           onClick={handleSave}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-[13px] font-medium text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98]"
+          disabled={saving}
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-[13px] font-medium text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {saved ? (
+          {saving ? (
+            <>
+              <Loader2 size={16} className="animate-spin" />
+              Saving...
+            </>
+          ) : saved ? (
             <>
               <CheckCircle2 size={16} />
               Saved
@@ -212,19 +477,42 @@ const Profile = () => {
 
       </div>
 
-      {/* Profile Card */}
+      {/* ERROR MESSAGE */}
+
+      {error && (
+        <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <AlertCircle size={17} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* SUCCESS MESSAGE */}
+
+      {successMessage && (
+        <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
+          <CheckCircle2 size={17} className="mt-0.5 shrink-0" />
+          <span>{successMessage}</span>
+        </div>
+      )}
+
+      {/* PROFILE CARD */}
+
       <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
 
-        {/* Cover */}
+        {/* COVER */}
+
         <div className="relative h-32 bg-gradient-to-r from-[#19335f] via-[#2050a0] to-[#2863e8] sm:h-36">
           <div className="absolute inset-0 bg-gradient-to-t from-black/5 to-transparent" />
         </div>
 
-        {/* Profile Identity */}
+        {/* PROFILE IDENTITY */}
+
         <div className="relative flex flex-col gap-4 border-b border-slate-100 px-5 pb-6 sm:flex-row sm:items-end sm:gap-5 sm:px-7">
 
-          {/* Avatar */}
+          {/* AVATAR */}
+
           <div className="-mt-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-4 border-white bg-blue-50 text-[23px] font-semibold text-blue-600 shadow-sm sm:-mt-11 sm:h-24 sm:w-24">
+
             {initials || <User size={30} />}
 
             <button
@@ -234,10 +522,13 @@ const Profile = () => {
             >
               <Camera size={13} />
             </button>
+
           </div>
 
-          {/* User Info */}
+          {/* USER INFO */}
+
           <div className="pb-1">
+
             <h2 className="text-[18px] font-medium text-slate-900">
               {formData.fullName || "Your Name"}
             </h2>
@@ -245,16 +536,21 @@ const Profile = () => {
             <p className="mt-1 text-[12px] text-slate-400">
               Widwork User
             </p>
+
           </div>
 
         </div>
 
-        {/* Personal Information */}
+        {/* FORM CONTENT */}
+
         <div className="space-y-8 p-5 sm:p-7">
+
+          {/* PERSONAL INFORMATION */}
 
           <section>
 
             <div className="mb-6">
+
               <h3 className="text-[15px] font-medium text-slate-800">
                 Personal Information
               </h3>
@@ -262,11 +558,13 @@ const Profile = () => {
               <p className="mt-1 text-[12px] text-slate-400">
                 Update your personal and professional details.
               </p>
+
             </div>
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
 
               {fields.map((item) => {
+
                 const Icon = item.icon;
 
                 return (
@@ -292,6 +590,7 @@ const Profile = () => {
                         type="text"
                         value={formData[item.field]}
                         placeholder={item.placeholder}
+                        disabled={item.disabled || saving}
                         onChange={(e) =>
                           handleChange(item.field, e.target.value)
                         }
@@ -304,7 +603,8 @@ const Profile = () => {
                 );
               })}
 
-              {/* Experience */}
+              {/* EXPERIENCE */}
+
               <div className="min-w-0">
 
                 <label
@@ -319,6 +619,7 @@ const Profile = () => {
                   type="text"
                   value={formData.experience}
                   placeholder="e.g. 2 years"
+                  disabled={saving}
                   onChange={(e) =>
                     handleChange("experience", e.target.value)
                   }
@@ -331,7 +632,8 @@ const Profile = () => {
 
           </section>
 
-          {/* Bank Details */}
+          {/* BANK DETAILS */}
+
           <section className="border-t border-slate-100 pt-7">
 
             <div className="mb-6 flex items-start gap-3">
@@ -341,6 +643,7 @@ const Profile = () => {
               </div>
 
               <div>
+
                 <h3 className="text-[15px] font-medium text-slate-800">
                   Bank Account Details
                 </h3>
@@ -348,6 +651,7 @@ const Profile = () => {
                 <p className="mt-1 text-[12px] text-slate-400">
                   Add your bank details to receive commission payments.
                 </p>
+
               </div>
 
             </div>
@@ -355,6 +659,7 @@ const Profile = () => {
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
 
               {bankFields.map((item) => {
+
                 const Icon = item.icon;
 
                 return (
@@ -380,6 +685,8 @@ const Profile = () => {
                         type="text"
                         value={formData[item.field]}
                         placeholder={item.placeholder}
+                        disabled={saving}
+                        autoComplete="off"
                         onChange={(e) =>
                           handleChange(item.field, e.target.value)
                         }
@@ -392,7 +699,8 @@ const Profile = () => {
                 );
               })}
 
-              {/* Account Type */}
+              {/* ACCOUNT TYPE */}
+
               <div>
 
                 <label
@@ -405,14 +713,24 @@ const Profile = () => {
                 <select
                   id="accountType"
                   value={formData.accountType}
+                  disabled={saving}
                   onChange={(e) =>
                     handleChange("accountType", e.target.value)
                   }
                   className={inputClass}
                 >
-                  <option value="">Select account type</option>
-                  <option value="Savings">Savings Account</option>
-                  <option value="Current">Current Account</option>
+                  <option value="">
+                    Select account type
+                  </option>
+
+                  <option value="SAVINGS">
+                    Savings Account
+                  </option>
+
+                  <option value="CURRENT">
+                    Current Account
+                  </option>
+
                 </select>
 
               </div>
@@ -421,7 +739,8 @@ const Profile = () => {
 
           </section>
 
-          {/* UPI Details */}
+          {/* UPI DETAILS */}
+
           <section className="border-t border-slate-100 pt-7">
 
             <div className="mb-6 flex items-start gap-3">
@@ -431,6 +750,7 @@ const Profile = () => {
               </div>
 
               <div>
+
                 <h3 className="text-[15px] font-medium text-slate-800">
                   UPI & Payment Preferences
                 </h3>
@@ -438,6 +758,7 @@ const Profile = () => {
                 <p className="mt-1 text-[12px] text-slate-400">
                   Add your UPI ID and choose your preferred payment method.
                 </p>
+
               </div>
 
             </div>
@@ -445,6 +766,7 @@ const Profile = () => {
             <div className="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2">
 
               {/* UPI ID */}
+
               <div>
 
                 <label
@@ -466,6 +788,7 @@ const Profile = () => {
                     type="text"
                     value={formData.upiId}
                     placeholder="yourname@upi"
+                    disabled={saving}
                     onChange={(e) =>
                       handleChange("upiId", e.target.value)
                     }
@@ -476,7 +799,8 @@ const Profile = () => {
 
               </div>
 
-              {/* Preferred Payment */}
+              {/* PREFERRED PAYMENT */}
+
               <div>
 
                 <label
@@ -489,14 +813,24 @@ const Profile = () => {
                 <select
                   id="preferredPayment"
                   value={formData.preferredPayment}
+                  disabled={saving}
                   onChange={(e) =>
                     handleChange("preferredPayment", e.target.value)
                   }
                   className={inputClass}
                 >
-                  <option value="">Select payment method</option>
-                  <option value="Bank Transfer">Bank Transfer (NEFT/IMPS)</option>
-                  <option value="UPI">UPI</option>
+                  <option value="">
+                    Select payment method
+                  </option>
+
+                  <option value="BANK_TRANSFER">
+                    Bank Transfer (NEFT/IMPS)
+                  </option>
+
+                  <option value="UPI">
+                    UPI
+                  </option>
+
                 </select>
 
               </div>
@@ -505,7 +839,8 @@ const Profile = () => {
 
           </section>
 
-          {/* Security Note */}
+          {/* SECURITY NOTE */}
+
           <div className="flex items-start gap-3 rounded-lg border border-emerald-100 bg-emerald-50/50 p-4">
 
             <ShieldCheck
@@ -514,6 +849,7 @@ const Profile = () => {
             />
 
             <div>
+
               <h4 className="text-[12px] font-medium text-emerald-800">
                 Payment Information Security
               </h4>
@@ -522,16 +858,47 @@ const Profile = () => {
                 Your bank and UPI details should be stored securely.
                 Never share your UPI PIN, ATM PIN, CVV, OTP or banking password.
               </p>
+
             </div>
 
           </div>
 
-          {/* Bottom Note */}
+          {/* BOTTOM NOTE */}
+
           <div className="border-t border-slate-100 pt-5">
+
             <p className="text-[11px] leading-relaxed text-slate-400">
               Your profile and payment information help Widwork maintain
               accurate partner records and process commission payments.
             </p>
+
+          </div>
+
+          {/* BOTTOM SAVE BUTTON */}
+
+          <div className="flex justify-end border-t border-slate-100 pt-5">
+
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-[13px] font-medium text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+
+              {saving ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save size={16} />
+                  Save Changes
+                </>
+              )}
+
+            </button>
+
           </div>
 
         </div>
