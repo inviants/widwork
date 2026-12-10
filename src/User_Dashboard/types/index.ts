@@ -1,6 +1,6 @@
 export interface Stat {
   title: string;
-  value: string;
+  value: string | number;
   change: string;
   icon: string;
   positive: boolean;

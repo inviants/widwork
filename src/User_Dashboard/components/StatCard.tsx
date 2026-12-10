@@ -3,8 +3,6 @@ import {
   Briefcase,
   Wallet,
   Clock,
-  TrendingUp,
-  TrendingDown,
 } from "lucide-react";
 
 import type { Stat } from "../types";
@@ -21,28 +19,28 @@ const iconMap = {
 };
 
 const StatCard = ({ stat }: Props) => {
-
   const Icon = iconMap[stat.icon as keyof typeof iconMap] || Target;
 
   return (
     <div className="wd-stat-card">
 
+      {/* Icon */}
       <div className="wd-stat-top">
         <div className="wd-stat-icon">
           <Icon size={21} />
         </div>
-
-        <span className={stat.positive ? "wd-positive" : "wd-negative"}>
-          {stat.positive
-            ? <TrendingUp size={14} />
-            : <TrendingDown size={14} />}
-          {stat.change}
-        </span>
       </div>
 
+      {/* Title */}
       <p>{stat.title}</p>
+
+      {/* Actual API Value */}
       <h2>{stat.value}</h2>
-      <span className="wd-stat-caption">Compared to last month</span>
+
+      {/* Caption */}
+      <span className="wd-stat-caption">
+        Based on your lead activity
+      </span>
 
     </div>
   );
