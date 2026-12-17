@@ -10,8 +10,8 @@ const words = [
 ];
 
 const colors = [
-  "#2563EB",
-  "#0284C7",
+  "#6a4805",
+  "#5e11ac",
   "#0D9488",
 ];
 
@@ -113,7 +113,7 @@ const Hero: React.FC = () => {
                   duration: 0.55,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="inline-block"
+                className="inline-block font-bold"
                 style={{
                   color: colors[activeIndex],
                 }}

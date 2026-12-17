@@ -155,9 +155,18 @@ const Dashboard = () => {
             Good afternoon, {firstName} {lastName} 👋
           </h1>
 
-          <p>
-            Here's what's happening with your Widwork account today.
-          </p>
+         <p className="
+  max-w-xl rounded-lg
+  border border-red-200
+  bg-red-50
+  px-3 py-2
+  text-sm font-semibold
+  leading-6 text-red-700
+">
+  Before generating leads, complete your profile.
+  Add your personal and professional details to get started
+  with Widwork.
+</p>
         </div>
 
         <Link to="/post-lead">
