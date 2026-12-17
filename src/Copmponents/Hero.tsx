@@ -3,47 +3,19 @@ import { motion, AnimatePresence } from "framer-motion";
 import HeroGallery from "./HeroGallery";
 
 const words = [
-  "For a Better Tomorrow",
-  "For a Smarter Future",
-  "Through Innovation",
-  "Through Excellence",
-  "For Lasting Impact",
-  "For Sustainable Growth",
-  "Across Industries",
-  "With Smart Solutions",
-  "With Advanced Technology",
-  "For a Connected World",
-  "For Future Generations",
-  "Beyond Boundaries",
-  "Through Engineering",
-  "For Global Progress",
-  "With Precision",
-  "For a Stronger Future",
-  "For Modern Industries",
-  "With Purpose",
-  "For Sustainable Development",
-  "Through Smart Engineering",
-  "For a Resilient World",
-  "With Innovation",
-  "For Industrial Growth",
-  "For a Better World",
-  "With Excellence",
+  "Your Network",
+  "Your Opportunity",
+  "Your Earning",
 ];
 
 const colors = [
   "#2563EB",
+  "#0284C7",
   "#0D9488",
-  "#7C3AED",
-  "#111111",
-  "#D97706",
-  "#059669",
-  "#475569",
 ];
 
 const Hero: React.FC = () => {
-  const [activeIndex, setActiveIndex] = useState(
-    words.indexOf("Through Excellence")
-  );
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -54,87 +26,285 @@ const Hero: React.FC = () => {
   }, []);
 
   return (
-   <section className="w-full bg-white overflow-hidden flex flex-col items-center">
+    <section className="relative isolate w-full overflow-hidden bg-white">
 
-      {/* Hero Content */}
-   <div className="w-full max-w-5xl mx-auto px-5 pt-2 md:pt-3 text-center">
+      {/* ANIMATED BLUE GRADIENT */}
+      <div
+        className="
+          pointer-events-none
+          absolute inset-x-0 top-0
+          -z-10 h-[480px] overflow-hidden
+          sm:h-[540px] md:h-[620px]
+        "
+        aria-hidden="true"
+      >
+        {/* Base gradient */}
+        <div className="
+          absolute inset-0
+          bg-gradient-to-b
+          from-[#EFF7FF]
+          via-[#F7FBFF]
+          to-white
+        " />
 
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-normal tracking-tight leading-[1.1] text-[#111111]">
+        {/* Animated waves */}
+        <div className="hero-wave hero-wave-one" />
+        <div className="hero-wave hero-wave-two" />
+        <div className="hero-wave hero-wave-three" />
 
-          {/* Static Heading */}
+        {/* Bottom fade */}
+        <div className="
+          absolute inset-x-0 bottom-0 h-40
+          bg-gradient-to-b
+          from-transparent to-white
+        " />
+      </div>
+
+      {/* HERO CONTENT */}
+      <div className="
+        relative mx-auto flex w-full max-w-6xl
+        flex-col items-center
+        px-5 sm:px-6 md:px-8
+        pt-6 sm:pt-8 md:pt-10
+        text-center
+      ">
+
+
+        {/* HEADING */}
+        <h1 className="
+          text-[38px]
+          sm:text-5xl
+          md:text-6xl
+          lg:text-7xl
+          font-normal
+          tracking-[-0.05em]
+          leading-[1.13]
+          text-[#111111]
+        ">
           <span className="block">
-            Empowering Infrastructure
+            Empowering Your Income
           </span>
 
-          {/* Animated Heading */}
-          <span className="block mt-1 min-h-[1.15em] overflow-hidden">
-
+          <span className="
+            mt-1 block
+            min-h-[1.2em]
+            overflow-hidden
+          ">
             <AnimatePresence mode="wait">
               <motion.span
                 key={activeIndex}
-                initial={{ opacity: 0, y: 35, filter: "blur(8px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -35, filter: "blur(8px)" }}
+                initial={{
+                  opacity: 0,
+                  y: 35,
+                  filter: "blur(8px)",
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  filter: "blur(0px)",
+                }}
+                exit={{
+                  opacity: 0,
+                  y: -35,
+                  filter: "blur(8px)",
+                }}
                 transition={{
                   duration: 0.55,
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 className="inline-block"
                 style={{
-                  color: colors[activeIndex % colors.length],
+                  color: colors[activeIndex],
                 }}
               >
                 {words[activeIndex]}
               </motion.span>
             </AnimatePresence>
-
           </span>
         </h1>
 
-     <p className="mt-6 md:mt-7 text-base md:text-lg text-gray-500 font-light leading-relaxed max-w-2xl mx-auto">
-  Building smarter solutions through innovation, engineering excellence,
-  and a commitment to a better tomorrow.
-</p>
+        {/* DESCRIPTION */}
+        <p className="
+          mx-auto mt-6 sm:mt-7
+          max-w-2xl
+          px-2
+          text-sm sm:text-base md:text-lg
+          font-light
+          leading-[1.9]
+          text-gray-500
+        ">
+          Connecting professionals, business opportunities and fulfilment
+          partners across multiple industries.
+        </p>
 
-        {/* CTA */}
-       {/* CTA Buttons */}
-<div className="flex flex-col sm:flex-row items-center justify-center gap-3 mt-7">
+        {/* CTA BUTTONS */}
+        <div className="
+  mt-8 sm:mt-9
+  flex w-full max-w-[270px]
+  flex-col items-center gap-3
+  sm:max-w-none sm:flex-row sm:justify-center
+">
 
-  {/* Explore Services */}
-  <a
-    href="#services"
-    className="inline-flex items-center justify-center gap-3 px-6 py-3
-    bg-[#e5e5e5] hover:bg-black hover:text-white
-    text-[#222222] rounded-md text-sm md:text-base
-    font-medium transition-all duration-300 group"
-  >
-    Explore Services
-    <span className="transition-transform duration-300 group-hover:translate-y-1">
-      ↓
-    </span>
-  </a>
+          {/* PRIMARY CTA */}
+          <a
+            href="/register"
+            className="
+      group flex w-full sm:w-auto
+      items-center justify-center
+      gap-4
+      rounded-md
+      bg-[#171717]
+      px-6 py-4
+      text-sm font-semibold
+      text-white
+      whitespace-nowrap
+      transition-all duration-300
+      hover:-translate-y-0.5
+      hover:bg-blue-700
+      hover:shadow-lg
+    "
+          >
+            Become a Partner
 
-  {/* Enquiry Button */}
-  <a
-    href="/generatelead"
-    className="inline-flex items-center justify-center gap-3 px-6 py-3
-    border border-gray-300 hover:border-black
-    hover:bg-black hover:text-white
-    text-[#222222] rounded-md text-sm md:text-base
-    font-medium transition-all duration-300 group"
-  >
-    How it works
-    <span className="transition-transform duration-300 group-hover:translate-x-1">
-      →
-    </span>
-  </a>
+            <span className="
+      text-lg
+      transition-transform duration-300
+      group-hover:translate-x-1
+    ">
+              ↗
+            </span>
+          </a>
 
-</div>
+          {/* SECONDARY CTA */}
+          <a
+            href="/generatelead"
+            className="
+      group flex w-full sm:w-auto
+      items-center justify-center
+      gap-3
+      rounded-md
+      border border-blue-100
+      bg-white/80
+      px-6 py-4
+      text-sm font-medium
+      text-[#222222]
+      whitespace-nowrap
+      transition-all duration-300
+      hover:border-blue-300
+      hover:bg-blue-50
+    "
+          >
+            Who Can Join Widwork?
 
+            <span className="
+      transition-transform duration-300
+      group-hover:translate-x-1
+    ">
+              →
+            </span>
+          </a>
+
+        </div>
       </div>
 
-      {/* Image Gallery */}
-      <HeroGallery />
+      {/* HERO GALLERY */}
+      <div className="
+        relative mt-12 sm:mt-14 md:mt-16
+        w-full
+      ">
+        <HeroGallery />
+      </div>
+
+      {/* WAVE ANIMATION */}
+      <style>{`
+        .hero-wave {
+          position: absolute;
+          width: 85%;
+          height: 340px;
+          left: 50%;
+          top: -130px;
+          border-radius: 50%;
+          filter: blur(65px);
+          will-change: transform;
+          transform: translateX(-50%);
+        }
+
+        .hero-wave-one {
+          background: radial-gradient(
+            ellipse at center,
+            rgba(147, 197, 253, 0.48) 0%,
+            rgba(191, 219, 254, 0.28) 45%,
+            transparent 75%
+          );
+          animation: waveOne 13s ease-in-out infinite alternate;
+        }
+
+        .hero-wave-two {
+          width: 75%;
+          height: 300px;
+          top: -70px;
+          background: radial-gradient(
+            ellipse at center,
+            rgba(186, 230, 253, 0.52) 0%,
+            rgba(219, 239, 255, 0.25) 50%,
+            transparent 75%
+          );
+          animation: waveTwo 17s ease-in-out infinite alternate;
+        }
+
+        .hero-wave-three {
+          width: 60%;
+          height: 260px;
+          top: -110px;
+          background: radial-gradient(
+            ellipse at center,
+            rgba(191, 219, 254, 0.38) 0%,
+            transparent 72%
+          );
+          animation: waveThree 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes waveOne {
+          0% {
+            transform: translateX(-55%) translateY(0) scale(1);
+          }
+          50% {
+            transform: translateX(-42%) translateY(35px) scale(1.12);
+          }
+          100% {
+            transform: translateX(-50%) translateY(10px) scale(0.95);
+          }
+        }
+
+        @keyframes waveTwo {
+          0% {
+            transform: translateX(-45%) translateY(20px) scale(1.1);
+          }
+          50% {
+            transform: translateX(-55%) translateY(-15px) scale(0.95);
+          }
+          100% {
+            transform: translateX(-40%) translateY(30px) scale(1.08);
+          }
+        }
+
+        @keyframes waveThree {
+          0% {
+            transform: translateX(-50%) translateY(0) scale(0.9);
+          }
+          100% {
+            transform: translateX(-35%) translateY(40px) scale(1.2);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .hero-wave-one,
+          .hero-wave-two,
+          .hero-wave-three {
+            animation: none;
+          }
+        }
+      `}</style>
 
     </section>
   );

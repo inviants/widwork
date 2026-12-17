@@ -23,79 +23,133 @@ const Navbar: React.FC = () => {
 
   const mobileLinks = [
     { name: "Home", to: "/" },
-    { name: "About Us", to: "/#about" },
   ];
 
   return (
-    <header className="w-full bg-white relative z-[100]">
+    <header className="
+      sticky top-0 z-[100]
+      isolate w-full
+      border-b border-blue-100/60
+      bg-[#F3F8FF]/75
+      backdrop-blur-2xl
+    ">
 
-      {/* Navbar */}
-      <nav className="w-[92%] max-w-7xl mx-auto h-[76px] md:h-[88px] flex items-center justify-between">
+      {/* ANIMATED BLUE BACKGROUND */}
+      <div className="
+        pointer-events-none absolute inset-0 -z-10
+        overflow-hidden
+      " aria-hidden="true">
 
-       {/* Logo */}
-<Link
-  to="/"
-  onClick={closeMobileMenu}
-  className="flex items-center shrink-0"
->
-  <img
-    src="/Widwork.png"
-    alt="Widwork"
-    className="h-9 md:h-10 w-auto object-contain"
-  />
-</Link>
+        <div className="
+          absolute inset-0
+          bg-gradient-to-r
+          from-[#EFF7FF]
+          via-[#F8FBFF]
+          to-[#EAF4FF]
+        " />
 
-        {/* Desktop Navigation */}
-        <div className="hidden lg:flex items-center gap-8 xl:gap-9 h-full">
+        <div className="navbar-wave navbar-wave-one" />
+        <div className="navbar-wave navbar-wave-two" />
+        <div className="navbar-wave navbar-wave-three" />
+      </div>
+
+      {/* NAVBAR */}
+      <nav className="
+        mx-auto flex
+        h-[72px] md:h-[84px]
+        w-[92%] max-w-7xl
+        items-center justify-between
+      ">
+
+        {/* LOGO */}
+        <Link
+          to="/"
+          onClick={closeMobileMenu}
+          className="flex shrink-0 items-center"
+        >
+          <img
+            src="/widworkmain.png"
+            alt="Widwork"
+            className="h-9 md:h-10 w-auto object-contain"
+          />
+        </Link>
+
+        {/* DESKTOP NAVIGATION */}
+        <div className="
+          hidden lg:flex
+          h-full items-center
+          gap-8 xl:gap-9
+        ">
 
           <Link
             to="/"
-            className="text-[14px] text-gray-500 hover:text-black font-medium transition-colors"
+            className="
+              text-[14px] font-medium
+              text-gray-600
+              transition-colors duration-200
+              hover:text-blue-600
+            "
           >
             Home
           </Link>
 
-          <Link
-            to="/#about"
-            className="text-[14px] text-gray-500 hover:text-black font-medium transition-colors"
-          >
-            About Us
-          </Link>
-
-          {/* Services Mega Menu */}
           <ServicesDropdown />
 
-          {/* Projects Mega Menu */}
           <ProjectsDropdown />
 
           <Link
             to="/careers"
-            className="text-[14px] text-gray-500 hover:text-black font-medium transition-colors"
+            className="
+              text-[14px] font-medium
+              text-gray-600
+              transition-colors duration-200
+              hover:text-blue-600
+            "
           >
             Careers
           </Link>
 
         </div>
 
-        {/* Desktop CTA */}
-        <div className="hidden lg:flex items-center shrink-0">
+        {/* DESKTOP CTA */}
+        <div className="hidden lg:flex shrink-0 items-center">
           <Link
             to="/register"
-            className="group flex items-center gap-3 px-5 py-3 bg-[#111111] text-white rounded-full text-[13px] font-medium hover:bg-[#333333] transition-all duration-300"
+            className="
+              group flex items-center gap-3
+              rounded-full
+              bg-[#171717]
+              px-5 py-3
+              text-[13px] font-medium
+              text-white
+              transition-all duration-300
+              hover:-translate-y-0.5
+              hover:bg-blue-700
+              hover:shadow-lg hover:shadow-blue-200/50
+            "
           >
             Login/Signup
 
             <ArrowUpRight
               size={16}
-              className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
+              className="
+                transition-transform duration-300
+                group-hover:translate-x-1
+                group-hover:-translate-y-1
+              "
             />
           </Link>
         </div>
 
-        {/* Mobile Menu Toggle */}
+        {/* MOBILE MENU TOGGLE */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="lg:hidden p-2 text-black"
+          className="
+            lg:hidden rounded-lg
+            p-2 text-gray-800
+            transition-colors
+            hover:bg-blue-50
+          "
           aria-label="Toggle navigation"
           aria-expanded={isOpen}
         >
@@ -108,54 +162,83 @@ const Navbar: React.FC = () => {
 
       </nav>
 
-      {/* Mobile Navigation */}
+      {/* MOBILE NAVIGATION */}
       <div
-        className={`lg:hidden absolute top-full left-0 w-full bg-white border-t border-gray-100 shadow-[0_15px_35px_rgba(0,0,0,0.06)] transition-all duration-300 ${
-          isOpen
-            ? "opacity-100 visible translate-y-0"
-            : "opacity-0 invisible -translate-y-3 pointer-events-none"
-        }`}
+        className={`
+          lg:hidden absolute top-full left-0
+          w-full
+          border-b border-blue-100/70
+          bg-[#F4F9FF]/90
+          backdrop-blur-2xl
+          shadow-[0_15px_35px_rgba(37,99,235,0.07)]
+          transition-all duration-300
+          ${
+            isOpen
+              ? "visible translate-y-0 opacity-100"
+              : "invisible -translate-y-3 opacity-0 pointer-events-none"
+          }
+        `}
       >
-        <div className="w-[92%] max-w-7xl mx-auto py-5 flex flex-col">
 
-          {/* Normal Links */}
+        <div className="
+          mx-auto flex w-[92%] max-w-7xl
+          flex-col py-5
+        ">
+
+          {/* HOME */}
           {mobileLinks.map((link) => (
             <Link
               key={link.name}
               to={link.to}
               onClick={closeMobileMenu}
-              className="py-4 text-[15px] text-gray-600 hover:text-black border-b border-gray-100 transition-colors"
+              className="
+                border-b border-blue-100/60
+                py-4 text-[15px]
+                font-medium text-gray-600
+                transition-colors
+                hover:text-blue-600
+              "
             >
               {link.name}
             </Link>
           ))}
 
-          {/* Mobile Services */}
-          <div className="border-b border-gray-100">
+          {/* SERVICES */}
+          <div className="border-b border-blue-100/60">
 
             <button
               onClick={() => {
                 setMobileServices(!mobileServices);
                 setMobileProjects(false);
               }}
-              className="w-full flex items-center justify-between py-4 text-[15px] text-gray-600 hover:text-black"
+              className="
+                flex w-full items-center
+                justify-between py-4
+                text-[15px] font-medium
+                text-gray-600
+                hover:text-blue-600
+              "
             >
               Services
 
               <ChevronDown
                 size={18}
-                className={`transition-transform duration-300 ${
-                  mobileServices ? "rotate-180" : ""
-                }`}
+                className={`
+                  transition-transform duration-300
+                  ${mobileServices ? "rotate-180 text-blue-600" : ""}
+                `}
               />
             </button>
 
             <div
-              className={`grid transition-all duration-300 ${
-                mobileServices
-                  ? "grid-rows-[1fr] opacity-100 pb-4"
-                  : "grid-rows-[0fr] opacity-0"
-              }`}
+              className={`
+                grid transition-all duration-300
+                ${
+                  mobileServices
+                    ? "grid-rows-[1fr] opacity-100 pb-4"
+                    : "grid-rows-[0fr] opacity-0"
+                }
+              `}
             >
               <div className="overflow-hidden pl-4 flex flex-col">
                 {[
@@ -168,7 +251,12 @@ const Navbar: React.FC = () => {
                     key={item}
                     to="/#services"
                     onClick={closeMobileMenu}
-                    className="py-2.5 text-sm text-gray-500 hover:text-black"
+                    className="
+                      py-2.5 text-sm
+                      text-gray-500
+                      transition-colors
+                      hover:text-blue-600
+                    "
                   >
                     {item}
                   </Link>
@@ -178,32 +266,42 @@ const Navbar: React.FC = () => {
 
           </div>
 
-          {/* Mobile Projects */}
-          <div className="border-b border-gray-100">
+          {/* PROJECTS */}
+          <div className="border-b border-blue-100/60">
 
             <button
               onClick={() => {
                 setMobileProjects(!mobileProjects);
                 setMobileServices(false);
               }}
-              className="w-full flex items-center justify-between py-4 text-[15px] text-gray-600 hover:text-black"
+              className="
+                flex w-full items-center
+                justify-between py-4
+                text-[15px] font-medium
+                text-gray-600
+                hover:text-blue-600
+              "
             >
               Projects
 
               <ChevronDown
                 size={18}
-                className={`transition-transform duration-300 ${
-                  mobileProjects ? "rotate-180" : ""
-                }`}
+                className={`
+                  transition-transform duration-300
+                  ${mobileProjects ? "rotate-180 text-blue-600" : ""}
+                `}
               />
             </button>
 
             <div
-              className={`grid transition-all duration-300 ${
-                mobileProjects
-                  ? "grid-rows-[1fr] opacity-100 pb-4"
-                  : "grid-rows-[0fr] opacity-0"
-              }`}
+              className={`
+                grid transition-all duration-300
+                ${
+                  mobileProjects
+                    ? "grid-rows-[1fr] opacity-100 pb-4"
+                    : "grid-rows-[0fr] opacity-0"
+                }
+              `}
             >
               <div className="overflow-hidden pl-4 flex flex-col">
                 {[
@@ -216,7 +314,12 @@ const Navbar: React.FC = () => {
                     key={item}
                     to="/#projects"
                     onClick={closeMobileMenu}
-                    className="py-2.5 text-sm text-gray-500 hover:text-black"
+                    className="
+                      py-2.5 text-sm
+                      text-gray-500
+                      transition-colors
+                      hover:text-blue-600
+                    "
                   >
                     {item}
                   </Link>
@@ -226,20 +329,36 @@ const Navbar: React.FC = () => {
 
           </div>
 
-          {/* Careers */}
+          {/* CAREERS */}
           <Link
             to="/careers"
             onClick={closeMobileMenu}
-            className="py-4 text-[15px] text-gray-600 hover:text-black border-b border-gray-100"
+            className="
+              border-b border-blue-100/60
+              py-4 text-[15px]
+              font-medium text-gray-600
+              transition-colors
+              hover:text-blue-600
+            "
           >
             Careers
           </Link>
 
-          {/* Mobile CTA */}
+          {/* MOBILE CTA */}
           <Link
             to="/register"
             onClick={closeMobileMenu}
-            className="mt-6 flex items-center justify-center gap-3 bg-[#111111] text-white rounded-full py-3.5 text-sm font-medium hover:bg-[#333333] transition-colors"
+            className="
+              mt-6 flex items-center
+              justify-center gap-3
+              rounded-full
+              bg-[#171717]
+              py-3.5
+              text-sm font-medium
+              text-white
+              transition-all duration-300
+              hover:bg-blue-700
+            "
           >
             Login/Signup
             <ArrowUpRight size={16} />
@@ -247,6 +366,88 @@ const Navbar: React.FC = () => {
 
         </div>
       </div>
+
+      {/* ANIMATION */}
+      <style>{`
+        .navbar-wave {
+          position: absolute;
+          width: 55%;
+          height: 180px;
+          top: -100px;
+          left: 50%;
+          border-radius: 50%;
+          filter: blur(55px);
+          will-change: transform;
+        }
+
+        .navbar-wave-one {
+          background: radial-gradient(
+            ellipse at center,
+            rgba(147, 197, 253, 0.42) 0%,
+            rgba(191, 219, 254, 0.22) 50%,
+            transparent 75%
+          );
+          animation: navbarWaveOne 13s ease-in-out infinite alternate;
+        }
+
+        .navbar-wave-two {
+          width: 45%;
+          top: -65px;
+          background: radial-gradient(
+            ellipse at center,
+            rgba(186, 230, 253, 0.45) 0%,
+            rgba(219, 239, 255, 0.2) 55%,
+            transparent 75%
+          );
+          animation: navbarWaveTwo 17s ease-in-out infinite alternate;
+        }
+
+        .navbar-wave-three {
+          width: 35%;
+          top: -90px;
+          background: radial-gradient(
+            ellipse at center,
+            rgba(191, 219, 254, 0.35) 0%,
+            transparent 75%
+          );
+          animation: navbarWaveThree 20s ease-in-out infinite alternate;
+        }
+
+        @keyframes navbarWaveOne {
+          0% {
+            transform: translateX(-60%) translateY(0) scale(1);
+          }
+          100% {
+            transform: translateX(-35%) translateY(15px) scale(1.2);
+          }
+        }
+
+        @keyframes navbarWaveTwo {
+          0% {
+            transform: translateX(-35%) translateY(10px) scale(1.1);
+          }
+          100% {
+            transform: translateX(-65%) translateY(-10px) scale(0.95);
+          }
+        }
+
+        @keyframes navbarWaveThree {
+          0% {
+            transform: translateX(-55%) translateY(0) scale(0.9);
+          }
+          100% {
+            transform: translateX(-30%) translateY(15px) scale(1.15);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .navbar-wave-one,
+          .navbar-wave-two,
+          .navbar-wave-three {
+            animation: none;
+          }
+        }
+      `}</style>
 
     </header>
   );

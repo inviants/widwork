@@ -9,7 +9,7 @@ import {
 
 // Website Components
 import Careers from './Copmponents/Careers/Careers'
-import CompaniesMarquee from './Copmponents/CompaniesMarquee'
+// import CompaniesMarquee from './Copmponents/CompaniesMarquee'
 import CTA from './Copmponents/Footer/CTA'
 import Footer from './Copmponents/Footer/Footer'
 import Hero from './Copmponents/Hero'
@@ -40,7 +40,7 @@ function Home() {
   return (
     <>
       <Hero />
-      <CompaniesMarquee />
+      {/* <CompaniesMarquee /> */}
       <OurServices />
       <WhyUs />
       <CTA />
