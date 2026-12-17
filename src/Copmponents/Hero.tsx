@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import HeroGallery from "./HeroGallery";
@@ -138,17 +139,18 @@ const Hero: React.FC = () => {
         </p>
 
         {/* CTA BUTTONS */}
-        <div className="
+        {/* CTA BUTTONS */}
+<div className="
   mt-8 sm:mt-9
   flex w-full max-w-[270px]
   flex-col items-center gap-3
   sm:max-w-none sm:flex-row sm:justify-center
 ">
 
-          {/* PRIMARY CTA */}
-          <a
-            href="/register"
-            className="
+  {/* PRIMARY CTA */}
+  <Link
+    to="/register"
+    className="
       group flex w-full sm:w-auto
       items-center justify-center
       gap-4
@@ -163,22 +165,22 @@ const Hero: React.FC = () => {
       hover:bg-blue-700
       hover:shadow-lg
     "
-          >
-            Become a Partner
+  >
+    Become a Partner
 
-            <span className="
+    <span className="
       text-lg
       transition-transform duration-300
       group-hover:translate-x-1
     ">
-              ↗
-            </span>
-          </a>
+      ↗
+    </span>
+  </Link>
 
-          {/* SECONDARY CTA */}
-          <a
-            href="/generatelead"
-            className="
+  {/* SECONDARY CTA */}
+  <Link
+    to="/generatelead"
+    className="
       group flex w-full sm:w-auto
       items-center justify-center
       gap-3
@@ -193,18 +195,18 @@ const Hero: React.FC = () => {
       hover:border-blue-300
       hover:bg-blue-50
     "
-          >
-            Who Can Join Widwork?
+  >
+    Who Can Join Widwork?
 
-            <span className="
+    <span className="
       transition-transform duration-300
       group-hover:translate-x-1
     ">
-              →
-            </span>
-          </a>
+      →
+    </span>
+  </Link>
 
-        </div>
+</div>
       </div>
 
       {/* HERO GALLERY */}
